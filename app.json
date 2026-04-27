@@ -1,0 +1,16 @@
+{
+  "id": "com.levelpod.copilot",
+  "name": "Levelpod",
+  "version": "0.0.1",
+  "description": "Programmable on-face conversation copilot. Pick your voice, build your character.",
+  "icon": "icon.png",
+  "entry": "index.html",
+  "permissions": ["microphone", "storage", "background"],
+  "network": {
+    "whitelist": [
+      "api.anthropic.com",
+      "localhost",
+      "127.0.0.1"
+    ]
+  }
+}

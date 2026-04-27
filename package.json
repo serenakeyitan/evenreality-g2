@@ -1,0 +1,16 @@
+{
+  "name": "levelpod",
+  "private": true,
+  "workspaces": ["plugin", "configurator"],
+  "scripts": {
+    "dev": "concurrently -n plugin,configurator \"npm:dev:plugin\" \"npm:dev:configurator\"",
+    "dev:plugin": "npm --workspace plugin run dev",
+    "dev:configurator": "npm --workspace configurator run dev",
+    "sim": "evenhub-simulator http://localhost:5173",
+    "sim:auto": "evenhub-simulator http://localhost:5173 --automation-port 9898",
+    "brain": "cd brain && python3 brain.py"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.0"
+  }
+}

@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Levelpod · Configurator</title>
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --surface: #141414;
+      --border: #2a2a2a;
+      --text: #e8e8e8;
+      --muted: #888;
+      --accent: #4ade80;
+      --accent-dim: #1a3a25;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 48px 24px;
+    }
+    .container {
+      width: 100%;
+      max-width: 720px;
+    }
+    header {
+      margin-bottom: 32px;
+    }
+    .logo {
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--accent);
+    }
+    .tagline {
+      color: var(--muted);
+      margin-top: 4px;
+      font-size: 14px;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+    .panel h2 {
+      font-size: 13px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      letter-spacing: 0.04em;
+    }
+    .field { margin-bottom: 16px; }
+    input[type=text], textarea {
+      width: 100%;
+      background: #0a0a0a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 14px;
+      border-radius: 4px;
+      transition: border-color 0.15s;
+    }
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    textarea { resize: vertical; min-height: 80px; }
+    button {
+      background: var(--accent);
+      color: #0a0a0a;
+      border: none;
+      padding: 12px 24px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 4px;
+      cursor: pointer;
+      letter-spacing: 0.02em;
+    }
+    button:hover { opacity: 0.9; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    .agent-list { display: flex; flex-direction: column; gap: 8px; }
+    .agent-item {
+      background: #0a0a0a;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .agent-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+    .agent-name { font-size: 14px; color: var(--text); }
+    .agent-brief {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .agent-dims { font-size: 11px; color: var(--accent); }
+    .delete-btn {
+      background: transparent;
+      color: var(--muted);
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 400;
+    }
+    .delete-btn:hover { color: #f87171; background: transparent; }
+    .empty { color: var(--muted); font-size: 13px; padding: 12px 0; }
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--accent-dim);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      padding: 10px 16px;
+      border-radius: 4px;
+      font-size: 13px;
+      opacity: 0;
+      transition: opacity 0.2s;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; }
+    .hint {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+      font-style: italic;
+    }
+    .row { display: flex; gap: 12px; }
+    .row > .field { flex: 1; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">&gt; levelpod</div>
+      <div class="tagline">Programmable on-face copilots. Define your agent.</div>
+    </header>
+
+    <section class="panel">
+      <h2>New Agent</h2>
+      <form id="agent-form">
+        <div class="field">
+          <label for="name">Agent name</label>
+          <input id="name" name="name" type="text" required maxlength="32"
+                 placeholder="e.g. Mother-in-law mode" />
+        </div>
+
+        <div class="field">
+          <label for="brief">Brief — situation &amp; constraints</label>
+          <textarea id="brief" name="brief" required maxlength="500"
+                    placeholder="I'm having dinner with my partner's family. They're conservative, religious. They don't know I just changed careers from finance to art."></textarea>
+        </div>
+
+        <div class="field">
+          <label for="objective">Your objective</label>
+          <textarea id="objective" name="objective" maxlength="200"
+                    placeholder="Get through dinner without conflict, find one genuine connection."></textarea>
+        </div>
+
+        <div class="field">
+          <label for="dimensions">Personality dimensions to score</label>
+          <textarea id="dimensions" name="dimensions" maxlength="500"
+                    placeholder="One per line. Format: Name: short description.
+
+Patience: stay calm under pressure
+Diplomacy: deflect without lying
+Disclose: share something real but safe
+Probe: ask questions to redirect attention"></textarea>
+          <div class="hint">3–6 dimensions work best. The HUD shows ≤2 per suggestion.</div>
+        </div>
+
+        <button type="submit" id="save-btn">Save &amp; Activate</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Your Custom Agents</h2>
+      <div id="agent-list" class="agent-list"></div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const API = '';  // same origin
+
+    const form = document.getElementById('agent-form');
+    const listEl = document.getElementById('agent-list');
+    const toast = document.getElementById('toast');
+    const saveBtn = document.getElementById('save-btn');
+
+    function showToast(msg, ms = 2200) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), ms);
+    }
+
+    async function fetchAgents() {
+      const res = await fetch(`${API}/agents`);
+      const data = await res.json();
+      return data.agents ?? [];
+    }
+
+    function renderAgents(agents) {
+      if (!agents.length) {
+        listEl.innerHTML = '<div class="empty">No custom agents yet. Create one above.</div>';
+        return;
+      }
+      listEl.innerHTML = agents.map(a => `
+        <div class="agent-item" data-id="${a.id}">
+          <div class="agent-meta">
+            <div class="agent-name">${escapeHtml(a.name)}</div>
+            <div class="agent-brief">${escapeHtml(a.brief)}</div>
+            <div class="agent-dims">${a.dimensions.map(d => '+' + escapeHtml(d.name)).join(' · ')}</div>
+          </div>
+          <button class="delete-btn" data-id="${a.id}">delete</button>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    async function refresh() {
+      try {
+        const agents = await fetchAgents();
+        renderAgents(agents);
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      saveBtn.disabled = true;
+      const fd = new FormData(form);
+      const body = {
+        name: fd.get('name'),
+        brief: fd.get('brief'),
+        objective: fd.get('objective'),
+        dimensions: fd.get('dimensions'),
+      };
+      try {
+        const res = await fetch(`${API}/agents`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        if (!res.ok) throw new Error(await res.text());
+        const data = await res.json();
+        showToast(`Saved → ${data.agent.name}`);
+        form.reset();
+        await refresh();
+      } catch (err) {
+        showToast(`Error: ${err.message}`);
+      } finally {
+        saveBtn.disabled = false;
+      }
+    });
+
+    listEl.addEventListener('click', async (e) => {
+      const btn = e.target.closest('.delete-btn');
+      if (!btn) return;
+      const id = btn.dataset.id;
+      if (!confirm('Delete this agent?')) return;
+      await fetch(`${API}/agents/${id}`, { method: 'DELETE' });
+      showToast('Deleted');
+      await refresh();
+    });
+
+    refresh();
+    setInterval(refresh, 5000);
+  </script>
+</body>
+</html>
